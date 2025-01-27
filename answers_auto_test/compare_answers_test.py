@@ -6,7 +6,7 @@ import re
 from tqdm import tqdm
 
 # Read the markdown file
-with open("L:/System/Downloads/fragen-qa.md", 'r', encoding='utf-8') as file: 
+with open("data/fragen-qa.md", 'r', encoding='utf-8') as file: 
     markdown_content = file.read()
 
 def parse_markdown(md_text):
