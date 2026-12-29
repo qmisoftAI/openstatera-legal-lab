@@ -15,7 +15,8 @@ behauptete rechtliche Freigabe, Compliance-Zertifizierung oder Produktionsreife.
 
 ## Enthalten
 
-- Vollständige verfügbare RTR-Historie mit 858 Upstream-Commits vor unseren Änderungen.
+- Bereinigte RTR-Historie mit erhaltener Commitstruktur; ursprüngliche IDs und
+  neue IDs sind dokumentiert. Zugangstoken wurden aus historischen Inhalten entfernt.
 - Lokale Generierung mit `qwen3.5:9b` über Ollama; lokales Embedding-Modell.
 - Sichtbare fehlende Referenzen und Stopp bei unvollständiger ausgewählter Quellenbasis.
 - Kontextauswahl ohne globale Sperre nach einem zu großen Abschnitt.
@@ -87,9 +88,13 @@ Es werden keine bestehenden Fall-/Quellen-/Git-Daten aus Legal Reasoning Lab
 übernommen. Die mitgelieferten RTR-Datensätze bleiben ungeprüfte Forschungs-
 und Annotationsdaten; ein Hash bestätigt keine rechtliche Geltung.
 
-Die ursprüngliche RTR-Git-Historie bleibt erhalten. Der Tag
-`rtr-upstream-97a24ea9bac7` bezeichnet die unveränderte Ausgangsversion.
-`UPSTREAM.json` und `FORK-CHANGES.md` dokumentieren die Ableitung.
+Die unveränderte RTR-Historie bleibt ausschließlich in der lokalen
+Archiv-/Arbeitskopie. Die Veröffentlichung enthält eine bereinigte Historie,
+weil historische Notebook-Versionen Zugangstoken enthielten. Dadurch ändern
+sich Commit-IDs; alte Signaturen beglaubigen die neuen Objekte nicht.
+Der Tag `rtr-upstream-97a24ea9bac7` bezeichnet die **bereinigte Repräsentation**
+dieser Ausgangsversion. `UPSTREAM.json`, `FORK-CHANGES.md` und
+`docs/security/commit-map.json` dokumentieren die Zuordnung.
 
 ## Projektunterlagen
 
@@ -109,5 +114,6 @@ python tools/check_repository.py
 ```
 
 Die Prüfung kontrolliert Struktur, Syntax, aktive Workflow-/Frontend-Ressourcen,
-Lizenzherkunft und Git-Datenausschlüsse. Sie ist keine Unit-Testsuite und ersetzt
+Lizenzherkunft, Git-Datenausschlüsse und bekannte Tokenmuster in sämtlichen
+erreichbaren Git-Objekten einschließlich Notebooks. Sie ist keine Unit-Testsuite und ersetzt
 weder Backend-/Browserprüfungen noch eine juristische Inhaltsprüfung.

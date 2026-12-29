@@ -1,0 +1,15 @@
+{
+  "source_commit": "b86b03aa47ba23686f9d812f33c115201f1cefd7",
+  "publication_commit": "af3fab31ec1f91daab4a7dd91f8a7e8ab0bb4ef5",
+  "remote_initial_commit": "8257a87f0c9617db6c116d1c98dbea34d5d40e97",
+  "source_history_preserved_locally": true,
+  "method": "Git fast-export/import with credential redaction in every data record; remote initial commit retained byte-identically; no original unsafe refs imported",
+  "redactions": {
+    "github": 8,
+    "private_key": 0
+  },
+  "data_records_scanned": 1967,
+  "mapped_commits": 861,
+  "signatures": "Rewritten commits have new identities; original signatures cannot attest rewritten objects. Signed tags stripped during export.",
+  "values_disclosed": false
+}

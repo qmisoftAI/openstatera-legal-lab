@@ -11,5 +11,8 @@
   ],
   "target_repository": "https://github.com/qmisoftAI/openstatera-legal-lab",
   "licence": "Apache-2.0",
-  "publication_status": "local_preparation_only"
+  "publication_status": "local_preparation_only",
+  "history": "credential-redacted publication history; original local archive retained",
+  "sanitized_upstream_commit": "0bc49cf61682848f5366606aabc350210d7b5085",
+  "commit_mapping": "docs/security/commit-map.json"
 }

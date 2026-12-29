@@ -2,7 +2,8 @@
 
 ## Geprüft
 
-- Angeheftete Upstream-Version und vollständige lokal verfügbare Historie.
+- Angeheftete Upstream-Fassung und bereinigte Commitstruktur; ursprüngliche
+  Historie bleibt im lokalen Archiv, Commitzuordnungen sind dokumentiert.
 - Übertragene lokale Fehlerkorrekturen mit isolierten CLI-Proben aus der
   Vorgänger-Arbeitsversion; keine echten Modellaufrufe dabei.
 - Die Benutzer-Vorprüfung der Vorgänger-Arbeitsversion bestätigte lokale
@@ -11,8 +12,13 @@
 - 29 Python-Dateien syntaktisch geparst; lokale Asset-JavaScript-Syntax geprüft.
 - Eigenständige Launcher-Pfade, wiederholbare inhaltsadressierte Datensatzkopien,
   passende Prompt-Schlüssel und npm-Manifest-/Lock-Konsistenz lokal geprüft.
-- Aktueller Baum ohne erkannte Zugangsdatenmuster oder Betreiber-Absolutpfade;
-  diese Heuristik ist kein vollständiger Geheimnis-/Rechte-Audit.
+- Die ursprüngliche Prüfung des aktuellen Baums übersah ein Zugangstoken in
+  historischen Notebooks. GitHub blockierte die Veröffentlichung korrekt.
+  Die Veröffentlichungskopie redigiert bekannte Tokenmuster in allen
+  exportierten Inhalten; die unveränderte Historie bleibt nur lokal.
+- Erweiterte Prüfung aller erreichbaren Git-Objekte, einschließlich Notebooks,
+  auf bekannte Zugangsdatenmuster. Diese Heuristik ist kein vollständiger
+  Geheimnis-/Rechte-Audit und prüft keine Token-Gültigkeit.
 - Git-Diff-Formatprüfung ohne das bewusst originalgetreu archivierte
   Upstream-README; dessen Markdown-Zeilenumbrüche bleiben erhalten.
 
