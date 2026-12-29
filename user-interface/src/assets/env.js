@@ -1,5 +1,2 @@
-(function (window) {
-  window.env = window.env || {};
-  // Environment variables
-  window.env.FRIENDLY_CAPTCHA_SITEKEY = "%FRIENDLY_CAPTCHA_SITEKEY%";
-})(this);
+// OpenStatera Legal Lab: modified 2026-12-29; based on RTR aia-rag. See FORK-CHANGES.md.
+window.env = {};

@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic>=2
+httpx
+ollama
+numpy
+psutil
+pynvml

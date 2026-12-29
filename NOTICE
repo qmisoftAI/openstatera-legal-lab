@@ -1,0 +1,14 @@
+OpenStatera Legal Lab
+
+This distribution contains software derived from RTR aia-rag:
+https://github.com/rtr-ai/aia-rag
+Upstream revision: 97a24ea9bac7ae4492c921280dad85fca6da634a
+
+The original Apache License 2.0 is retained in LICENSE. Original source and
+attribution notices remain applicable. Local modifications are documented in
+FORK-CHANGES.md and file-level change notices.
+
+This is an independent derivative. No RTR endorsement, affiliation or legal
+certification is implied. RTR names are used to identify the origin only.
+This NOTICE is added by the derivative; no upstream root NOTICE was present
+in the inspected revision. It does not replace third-party licence notices.

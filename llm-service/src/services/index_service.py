@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; local derivative of RTR aia-rag 97a24ea9bac7. See FORK-CHANGES.md.
 from typing import List, Dict, Tuple
 import hashlib
 import json
@@ -7,13 +8,14 @@ import numpy as np
 from services.embedding_service import DEFAULT_MODEL as EMBEDDING_MODEL
 from services.embedding_service import EmbeddingService
 from services.tokenizer_service import TokenizerService
+from services.context_selection import select_context
 from models.manual_index import ChunkNode, ManualIndex
 from utils.logger import get_logger
 from models.sources import RelevantChunk, Source
 from utils import path_utils
 
 LOGGER = get_logger(__name__)
-STORAGE_PATH = os.path.join(path_utils.get_project_root(), "data", "indices")
+STORAGE_PATH = path_utils.runtime_dir("indices")
 TOP_N_CHUNKS = int(os.getenv("TOP_N_CHUNKS", "15"))
 CONTEXT_WINDOW = int(os.getenv("CONTEXT_WINDOW", "8000"))
 PROMPT_BUFFER = int(os.getenv("PROMPT_BUFFER", "1500"))
@@ -74,6 +76,8 @@ class IndexService:
             not force_recreate
             and existing.get("source_hash") == source_hash
             and existing.get("embedding_model") == EMBEDDING_MODEL
+            and existing.get("index_schema") == "legal-lab-rtr-v2"
+            and existing.get("embedding_digest") == os.getenv("EMBEDDING_MODEL_DIGEST")
         ):
             LOGGER.info(f"Index for dataset <{dataset_id}> is up to date, skipping")
             return
@@ -96,18 +100,24 @@ class IndexService:
             if isinstance(chunk, ChunkNode) and chunk.content.strip()
         ]
 
+        ids = [chunk.id for chunk in chunk_nodes]
+        if not ids or len(ids) != len(set(ids)):
+            raise ValueError("Dataset must contain nonempty chunks with unique IDs")
         LOGGER.debug(f"Generating embeddings for <{len(chunk_nodes)}> chunks")
         embeddings = await self.embedding_service.generate_embeddings_batch(
             [chunk.content for chunk in chunk_nodes]
         )
 
-        valid_chunk_ids = {chunk.id for chunk in chunk_nodes}
+        if len(embeddings) != len(chunk_nodes):
+            raise ValueError("Embedding count does not match chunk count")
         vector_data = {
+            "index_schema": "legal-lab-rtr-v2",
             "id": manual_index.id,
             "creation_date": manual_index.creation_date,
             "last_updated": manual_index.last_updated,
             "source_hash": source_hash,
             "embedding_model": EMBEDDING_MODEL,
+            "embedding_digest": os.getenv("EMBEDDING_MODEL_DIGEST"),
             "chunks": [
                 {
                     "id": chunk.id,
@@ -115,9 +125,7 @@ class IndexService:
                     "keywords": chunk.keywords,
                     "content": chunk.content,
                     "negativeKeywords": chunk.negativeKeywords,
-                    "relevantChunksIds": [
-                        cid for cid in chunk.relevantChunksIds if cid in valid_chunk_ids
-                    ],
+                    "relevantChunksIds": list(chunk.relevantChunksIds),
                     "parameters": chunk.parameters,
                     "vector": embedding,
                     "position": i,
@@ -164,35 +172,22 @@ class IndexService:
         similarities = self.cosine_similarity(query_vector, vectors)
         top_n_indices = np.argsort(similarities)[-top_n:][::-1]
 
+        by_id = {c["id"]: c for c in chunks_vector}
+
         def get_related_chunks(chunk):
-            related_ids = chunk.get("relevantChunksIds", [])
-            return [
-                {
+            related = []
+            for related_id in chunk.get("relevantChunksIds", []):
+                target = by_id.get(related_id)
+                content = target["content"] if target else ""
+                related.append({
                     "id": related_id,
-                    "title": next(
-                        (c["title"] for c in chunks_vector if c["id"] == related_id), ""
-                    ),
-                    "content": next(
-                        (c["content"] for c in chunks_vector if c["id"] == related_id),
-                        "",
-                    ),
-                    "position": next(
-                        (c["position"] for c in chunks_vector if c["id"] == related_id),
-                        -1,
-                    ),
-                    "num_tokens": self.tokenizer_service.count_tokens(
-                        next(
-                            (
-                                c["content"]
-                                for c in chunks_vector
-                                if c["id"] == related_id
-                            ),
-                            "",
-                        )
-                    ),
-                }
-                for related_id in related_ids
-            ]
+                    "title": target["title"] if target else related_id,
+                    "content": content,
+                    "position": target["position"] if target else -1,
+                    "missing": target is None,
+                    "num_tokens": self.tokenizer_service.count_tokens(content) if target else 0,
+                })
+            return related
 
         return [
             {
@@ -239,83 +234,18 @@ class IndexService:
         index_data = self.vector_store[dataset_id]
         top_chunks = self.get_top_chunks(query_vector, index_data["chunks"])
 
-        total_tokens = 0
-        LOGGER.debug(
-            f"[{request_id}]    Prompt approximate token length: {self.tokenizer_service.count_tokens(query)}"
-        )
         token_limit = CONTEXT_WINDOW - PROMPT_BUFFER
         sources: List[Source] = []
-        added_chunks = set()
-        context_window_reached = False
-
-        for chunk in top_chunks:
-            chunk_tokens = chunk["num_tokens"]
-
-            if context_window_reached:
-                skip = True
-                skip_reason = "context_window"
-            else:
-                if chunk["id"] in added_chunks:
-                    skip = True
-                    skip_reason = "duplicate"
-                elif total_tokens + chunk_tokens > token_limit:
-                    skip = True
-                    skip_reason = "context_window"
-                    context_window_reached = True
-                else:
-                    skip = False
-                    skip_reason = ""
-
-            new_source = Source(
-                content=chunk["content"],
-                score=chunk["score"],
-                title=chunk["title"],
-                relevantChunks=[],
-                num_tokens=chunk_tokens,
-                skip=skip,
-                skip_reason=skip_reason,
+        for chunk in select_context(top_chunks, token_limit):
+            sources.append(Source(
+                id=chunk["id"], dataset_id=dataset_id,
+                dataset_sha256=index_data["source_hash"],
+                content=chunk["content"], score=float(chunk["score"]),
+                title=chunk["title"], num_tokens=chunk["num_tokens"],
+                skip=chunk["skip"], skip_reason=chunk["skip_reason"],
                 position=chunk["position"],
-            )
-
-            if not skip:
-                total_tokens += chunk_tokens
-                added_chunks.add(chunk["id"])
-
-                for relevant_chunk in chunk["relevantChunks"]:
-                    relevant_chunk_tokens = relevant_chunk["num_tokens"]
-
-                    if context_window_reached:
-                        relevant_skipped = True
-                        relevant_skip_reason = "context_window"
-                    else:
-                        if relevant_chunk["id"] in added_chunks:
-                            relevant_skipped = True
-                            relevant_skip_reason = "duplicate"
-                        elif total_tokens + relevant_chunk_tokens > token_limit:
-                            relevant_skipped = True
-                            relevant_skip_reason = "context_window"
-                            context_window_reached = True
-                        else:
-                            relevant_skipped = False
-                            relevant_skip_reason = ""
-
-                    new_relevant_chunk = RelevantChunk(
-                        id=relevant_chunk["id"],
-                        content=relevant_chunk["content"],
-                        title=relevant_chunk.get("title") or relevant_chunk["id"],
-                        num_tokens=relevant_chunk_tokens,
-                        skip=relevant_skipped,
-                        skip_reason=relevant_skip_reason,
-                        position=relevant_chunk["position"],
-                    )
-
-                    if not relevant_skipped:
-                        added_chunks.add(relevant_chunk["id"])
-                        total_tokens += relevant_chunk_tokens
-
-                    new_source.relevantChunks.append(new_relevant_chunk)
-
-            sources.append(new_source)
+                relevantChunks=[RelevantChunk(**r) for r in chunk["relevantChunks"]],
+            ))
 
         log_output_used_sources = f"[{request_id}]   Generated chunks for the query:\n"
         for source in sources:

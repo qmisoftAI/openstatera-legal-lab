@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; offline runtime paths. See FORK-CHANGES.md.
 import json
 import os
 import statistics
@@ -23,7 +24,7 @@ class PowerMeasurement:
         return self.cpu_watts + self.gpu_watts + self.ram_watts
 
 
-STORAGE_PATH = os.path.join(path_utils.get_project_root(), "data", "power")
+STORAGE_PATH = path_utils.runtime_dir("power")
 
 
 class PowerMeterService:

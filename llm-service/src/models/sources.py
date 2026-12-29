@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; local derivative of RTR aia-rag 97a24ea9bac7. See FORK-CHANGES.md.
 from typing import List
 from pydantic import BaseModel, RootModel
 
@@ -13,6 +14,9 @@ class RelevantChunk(BaseModel):
 
 
 class Source(BaseModel):
+    id: str
+    dataset_id: str
+    dataset_sha256: str
     content: str
     score: float
     title: str = ""

@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; offline derivative. See FORK-CHANGES.md.
 import contextlib
 import json
 import secrets
@@ -74,7 +75,7 @@ class OllamaLlmClient:
         self._context_window = context_window
         self._max_tokens = max_tokens
         self._client = ollama.AsyncClient(
-            host=host, timeout=httpx.Timeout(timeout, connect=10.0)
+            host=host, timeout=httpx.Timeout(timeout, connect=10.0), trust_env=False
         )
 
     async def stream_turn(
@@ -153,11 +154,7 @@ class OllamaLlmClient:
     async def ensure_model_available(self) -> None:
         if await self._model_exists():
             return
-        LOGGER.info(f"LLM model {self.model} not found. Pulling...")
-        with _translate_errors():
-            async for _ in await self._client.pull(self.model, stream=True):
-                pass
-        LOGGER.info(f"LLM model {self.model} pulled successfully.")
+        raise LlmUnavailable("Offline-Betrieb: konfiguriertes Modell fehlt lokal; kein automatischer Download")
 
     @staticmethod
     def _convert_message(message: Message) -> Dict[str, Any]:

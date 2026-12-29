@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "OpenStatera: Vorprüfung",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/offline/launch.py",
+      "args": ["--check"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "OpenStatera: Backend lokal",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/offline/launch.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "subProcess": true
+    }
+  ]
+}

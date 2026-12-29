@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; offline runtime paths. See FORK-CHANGES.md.
 import logging
 import os
 from utils import path_utils
@@ -11,7 +12,7 @@ def get_logger(name: str, filename="log.txt"):
     """
     logger = logging.getLogger(name)
     logger.setLevel(logging.DEBUG)
-    logs_directory = os.path.join(path_utils.get_project_root(), "logs")
+    logs_directory = path_utils.runtime_dir("logs")
     if not os.path.exists(logs_directory):
         os.makedirs(logs_directory)
     file_path = os.path.join(logs_directory, filename)

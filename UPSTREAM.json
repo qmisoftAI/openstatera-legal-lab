@@ -1,0 +1,15 @@
+{
+  "upstream_repository": "https://github.com/rtr-ai/aia-rag",
+  "upstream_commit": "97a24ea9bac7ae4492c921280dad85fca6da634a",
+  "upstream_history_commits": 858,
+  "base_tag": "rtr-upstream-97a24ea9bac7",
+  "migration_source_commits": [
+    "784092c",
+    "b6e9b86",
+    "9354e78",
+    "e1e1c64"
+  ],
+  "target_repository": "https://github.com/qmisoftAI/openstatera-legal-lab",
+  "licence": "Apache-2.0",
+  "publication_status": "local_preparation_only"
+}

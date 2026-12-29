@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; offline derivative. See FORK-CHANGES.md.
 import asyncio
 import os
 import time
@@ -18,7 +19,8 @@ LOGGER = get_logger(__name__)
 EMBEDDING_MODELS = os.getenv("EMBEDDING_MODELS", "").split(",")
 LLM_MODELS = os.getenv("LLM_MODELS", "").split(",")
 ROOT_PATH = os.getenv("ROOT_PATH", "")
-DATA_DIR = "/app/data"
+from utils.path_utils import get_data_dir
+DATA_DIR = get_data_dir()
 REINDEX_ON_STARTUP = os.getenv("REINDEX_ON_STARTUP", "true").lower() == "true"
 STARTUP_WAIT_TIMEOUT = float(os.getenv("STARTUP_WAIT_TIMEOUT", "120"))
 STARTUP_WAIT_INTERVAL = float(os.getenv("STARTUP_WAIT_INTERVAL", "2"))
@@ -48,9 +50,7 @@ async def is_model_available(client: AsyncClient, model_name: str) -> bool:
 
 
 async def pull_model(client: AsyncClient, model_name: str):
-    response = await client.post("/pull", json={"model": model_name}, timeout=2400)
-    if response.status_code != 200:
-        raise Exception(f"Failed to pull model {model_name}: {response.text}")
+    raise RuntimeError("Offline-Betrieb: erforderliches Modell lokal bereitstellen; kein automatischer Download")
 
 
 async def create_vector_stores(
@@ -115,7 +115,7 @@ async def lifespan(app: FastAPI):
     app.state.index_service = index_service
 
     llm_client = create_llm_client()
-    embedding_client = AsyncClient(base_url=f"http://{ollama_embedding_host}:11434/api")
+    embedding_client = AsyncClient(base_url=f"http://{ollama_embedding_host}:11434/api", trust_env=False)
 
     if not EMBEDDING_MODELS or EMBEDDING_MODELS == [""]:
         raise RuntimeError("At least one embedding model has to be configured")
@@ -131,9 +131,7 @@ async def lifespan(app: FastAPI):
                 (TransportError,),
             )
             if not available:
-                LOGGER.debug(f"Embedding Model {model} not found. Pulling...")
                 await pull_model(embedding_client, model)
-                LOGGER.debug(f"Embedding Model {model} pulled successfully.")
         LOGGER.debug(f"Checking LLM model {llm_client.model}...")
         await wait_for_service(
             "LLM endpoint",
@@ -148,7 +146,7 @@ async def lifespan(app: FastAPI):
         await embedding_client.aclose()
 
 
-app = FastAPI(lifespan=lifespan, root_path=ROOT_PATH)
+app = FastAPI(lifespan=lifespan, root_path=ROOT_PATH, docs_url=None, redoc_url=None)
 allowed_origins = os.getenv("ALLOWED_ORIGINS", "").split(",")
 app.add_middleware(
     CORSMiddleware,
@@ -158,3 +156,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(api_router)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ready", "mode": "local_offline_configuration",
+            "generation_model": LLM_MODELS[0], "datasets": list(app.state.dataset_config.datasets)}

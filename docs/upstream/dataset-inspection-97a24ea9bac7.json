@@ -1,0 +1,122 @@
+{
+  "upstream_commit": "97a24ea9bac7ae4492c921280dad85fca6da634a",
+  "method": "Read-only standard-library dataset graph and baseline inspection; no imports/execution of RTR services, model calls or legal validation. Missing edge counts reproduce nonempty ChunkNode inclusion by title/content shape, not Pydantic runtime validation.",
+  "datasets": [
+    {
+      "file": "data/combined.json",
+      "sha256": "d0fbe4483395a680617cf058b6d15a2acdd13a46d83108343c92081d84d8edbb",
+      "chunks": 547,
+      "duplicate_ids": [],
+      "reference_edges": 1718,
+      "missing_reference_edges": 2,
+      "missing_reference_examples": [
+        {
+          "from": "c778be50-e474-4992-ad36-c564a8bdad2c",
+          "to": "e87ad418-9936-47c0-b4ec-99f31c41a0a8"
+        },
+        {
+          "from": "06598d10-ab5e-4f9f-b125-74180c923bf8",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        }
+      ],
+      "max_chunk_characters": 11458,
+      "chunk_fields": [
+        "availableKeywords",
+        "content",
+        "id",
+        "keywords",
+        "negativeKeywords",
+        "parameters",
+        "relevantChunksIds",
+        "title"
+      ]
+    },
+    {
+      "file": "data/combined_en_new.json",
+      "sha256": "ce3236eb57fb82d93de0ad142485bfc76e47e3264c9d6454fc5c11465cc5c3c5",
+      "chunks": 532,
+      "duplicate_ids": [],
+      "reference_edges": 1536,
+      "missing_reference_edges": 13,
+      "missing_reference_examples": [
+        {
+          "from": "bdaff5ed-d37e-4686-a1d9-f4b59cfb83ec",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "0e7c7bb9-4047-4ca7-80d7-09d34f8783b1",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "aecae742-1970-41a4-aaa5-7d2389209d72",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "00c8f4c7-c9c8-4a8d-8c17-5bb005aeb14b",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "59e64fd2-e26e-426d-be65-48f42d265850",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "53f9c5fc-d089-4233-9a15-16964e40e3c5",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "c99d2066-4a8b-4bc4-85b0-b7d0c948cc56",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "f9b21785-6f87-4438-8810-147304eb4d7e",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "38517ea5-282c-498e-8559-1df8a9f2efdb",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        },
+        {
+          "from": "a010e5cb-6b93-499f-ad13-0a86a4c6239a",
+          "to": "55e8665d-afb5-46d1-b258-64f964b08d09"
+        }
+      ],
+      "max_chunk_characters": 10495,
+      "chunk_fields": [
+        "availableKeywords",
+        "chunk_idx",
+        "content",
+        "id",
+        "keywords",
+        "negativeKeywords",
+        "original_content",
+        "parameters",
+        "relevantChunksIds",
+        "title"
+      ]
+    },
+    {
+      "file": "da_data/combined_da.json",
+      "sha256": "d310a782ab5a344c46b8f6398ef40d6c1f9cf2a9f59566675874cdf640b72dba",
+      "chunks": 295,
+      "duplicate_ids": [],
+      "reference_edges": 930,
+      "missing_reference_edges": 0,
+      "missing_reference_examples": [],
+      "max_chunk_characters": 10109,
+      "chunk_fields": [
+        "availableKeywords",
+        "content",
+        "content_length",
+        "content_plus_length",
+        "id",
+        "keywords",
+        "negativeKeywords",
+        "parameters",
+        "relevantChunksIds",
+        "relevantChunksIdsNum",
+        "title"
+      ]
+    }
+  ],
+  "baseline_changed_files": []
+}

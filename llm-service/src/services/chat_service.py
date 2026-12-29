@@ -1,3 +1,4 @@
+# Legal Reasoning Lab: modified 2026-12-29; local derivative of RTR aia-rag 97a24ea9bac7. See FORK-CHANGES.md.
 import json
 import os
 from typing import AsyncGenerator, List
@@ -14,9 +15,12 @@ from utils.prompt_utils import generate_prompt
 from services.power_meter_service import PowerMeterService
 from services.matomo_tracking_service import matomo_service
 from services.dataset_configuration import DatasetConfiguration
+from services.context_selection import evidence_blockers
+from services.tokenizer_service import TokenizerService
+from agent.llm_provider import CONTEXT_WINDOW, LLM_MAX_TOKENS
 import secrets
 
-STORAGE_PATH = os.path.join(path_utils.get_project_root(), "data", "indices")
+STORAGE_PATH = path_utils.runtime_dir("indices")
 LOGGER = get_logger(__name__)
 LOGGER_CHAT = get_logger("chat", "chat.txt")
 
@@ -63,6 +67,14 @@ class ChatService:
             ):
                 yield part
 
+            blockers = evidence_blockers(chunks)
+            if blockers:
+                yield "data: " + json.dumps({"type": "evidence_incomplete", "content": blockers}) + "\n\n"
+                raise HTTPException(status_code=422, detail=(
+                    "Unvollständige Quellenbasis: Verknüpfte Fundstellen fehlen oder passen "
+                    "nicht in den Kontext. Keine Antwort generiert; Quellenprüfung erforderlich."
+                ))
+
             data = {
                 "type": "power_prompt",
                 "content": {
@@ -89,6 +101,11 @@ class ChatService:
                 dataset_id=request.dataset,
                 config=config,
             )
+            if TokenizerService().count_tokens(prompt) + LLM_MAX_TOKENS + 512 > CONTEXT_WINDOW:
+                raise HTTPException(status_code=422, detail=(
+                    "Offline-Kontextschätzung überschritten: Frage/Quellen kürzen. "
+                    "Keine Antwort generiert."
+                ))
             data = json.dumps({"content": prompt, "type": "user"})
             matomo_service.track_event(
                 action="user", request_id=request_id, value=request.prompt

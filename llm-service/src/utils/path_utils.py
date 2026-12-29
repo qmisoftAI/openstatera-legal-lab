@@ -1,4 +1,6 @@
-from os import path
+# Legal Reasoning Lab: modified 2026-12-29; offline runtime paths. See FORK-CHANGES.md.
+import os
+from pathlib import Path
 
 
 def get_project_root(split_at: str = "src") -> str:
@@ -11,5 +13,13 @@ def get_project_root(split_at: str = "src") -> str:
     - `split_at`: A string at which to split the path. This should be a path
         component immediately following the root directory.
     """
-    project_root = path.dirname(__file__).split(split_at)[0]
-    return project_root
+    return str(Path(__file__).resolve().parents[2])
+
+
+def get_data_dir():
+    return os.environ.get("RTR_DATA_DIR", str(Path(get_project_root()) / "data"))
+
+
+def runtime_dir(kind):
+    names = {"indices": "RTR_INDEX_DIR", "logs": "RTR_LOG_DIR", "power": "RTR_POWER_DIR"}
+    return os.environ.get(names[kind], str(Path(get_project_root()) / "runtime" / kind))

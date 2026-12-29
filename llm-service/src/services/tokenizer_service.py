@@ -1,21 +1,11 @@
-import tiktoken
+# Legal Reasoning Lab: modified 2026-12-29; offline derivative. See FORK-CHANGES.md.
+"""Offline size estimate, deliberately not an exact Qwen tokenizer.
 
+Counts UTF-8 bytes to budget conservatively without fetching encoding tables.
+An exact locally provisioned Qwen tokenizer remains a separate integration task.
+"""
 class TokenizerService:
-    def __init__(self):
-        """
-        Initializes the TokenizerService.
-        """
-        self.encoder = tiktoken.get_encoding("cl100k_base")
+    method = "utf8_bytes_estimate"
 
     def count_tokens(self, text):
-        """
-        Counts the number of tokens in a given text.
-
-        Parameters:
-        text (str): The input text to tokenize.
-
-        Returns:
-        int: The number of tokens in the text.
-        """
-        tokens = self.encoder.encode(text)
-        return len(tokens)
+        return len(text.encode("utf-8"))

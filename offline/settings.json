@@ -1,0 +1,16 @@
+{
+  "generation_model": "qwen3.5:9b",
+  "embedding_model": "nomic-embed-text:latest",
+  "generation_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+  "embedding_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "ollama_url": "http://localhost:11434",
+  "bind_host": "127.0.0.1",
+  "port": 8785,
+  "context_window": 8192,
+  "max_output_tokens": 1024,
+  "prompt_buffer": 2048,
+  "top_n_chunks": 8,
+  "datasets": {
+    "ai_act_de": "data/combined.json"
+  }
+}

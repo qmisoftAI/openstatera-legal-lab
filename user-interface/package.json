@@ -1,10 +1,10 @@
 {
-  "name": "ki-servicestelle-aiabot",
+  "name": "openstatera-legal-lab-ui",
   "license": "Apache-2.0",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve --host 127.0.0.1 --port 8786 --proxy-config proxy.conf.json",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
@@ -21,10 +21,8 @@
     "@angular/platform-browser-dynamic": "^21.2.6",
     "@angular/router": "^21.2.6",
     "@microsoft/fetch-event-source": "^2.0.1",
-    "friendly-challenge": "^0.9.18",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "uikit": "=3.5.8",
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
@@ -42,5 +40,10 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "ng-extract-i18n-merge": "^3.3.0",
     "typescript": "5.9.3"
+  },
+  "openstatera": {
+    "modified": "2026-12-29",
+    "origin": "rtr-ai/aia-rag@97a24ea9bac7",
+    "changes": "Offline derivative; see FORK-CHANGES.md"
   }
 }

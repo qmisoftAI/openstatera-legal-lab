@@ -1,4 +1,6 @@
+# Legal Reasoning Lab: modified 2026-12-29; offline derivative. See FORK-CHANGES.md.
 import os
+from services.offline_policy import local_embedding_host
 from typing import List, Tuple
 from ollama import AsyncClient, EmbedResponse
 from utils.logger import get_logger
@@ -11,7 +13,7 @@ LOGGER = get_logger(__name__)
 class EmbeddingService:
     def __init__(self):
         self.indices = {}
-        self.client = AsyncClient(host=os.getenv("OLLAMA_EMBEDDING_HOST"))
+        self.client = AsyncClient(host=local_embedding_host(os.getenv("OLLAMA_EMBEDDING_HOST")), trust_env=False)
 
     async def generate_embedding(self, input: str) -> EmbedResponse:
         query_prefix = ""

@@ -1,4 +1,6 @@
+# Legal Reasoning Lab: modified 2026-12-29; offline runtime paths. See FORK-CHANGES.md.
 import json
+from utils.path_utils import get_data_dir
 import os
 import sys
 import time
@@ -45,7 +47,9 @@ class DatasetConfiguration:
                 raise ConfigError(
                     f"Invalid mapping value for <{key}> (not string). Must be name of the dataset file."
                 )
-            file_path = Path("/app/data") / value
+            file_path = Path(get_data_dir()) / value
+            if not file_path.resolve().is_relative_to(Path(get_data_dir()).resolve()):
+                raise ConfigError("Dataset path leaves configured data directory")
             if not file_path.is_file():
                 raise FileNotFoundError(f"File not found: <{file_path}>")
 
@@ -55,9 +59,11 @@ class DatasetConfiguration:
 
     def _load_prompts(self) -> Dict[str, str]:
 
-        file_path = Path("/app/data") / os.getenv(
+        file_path = Path(get_data_dir()) / os.getenv(
             "SYSTEM_PROMPTS_FILE", "system_prompts"
         )
+        if not file_path.resolve().is_relative_to(Path(get_data_dir()).resolve()):
+            raise ConfigError("Prompt path leaves configured data directory")
         if not file_path:
             raise ConfigError("SYSTEM_PROMPTS_FILE is not set.")
 

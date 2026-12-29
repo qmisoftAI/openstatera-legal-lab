@@ -1,3 +1,4 @@
+// Legal Reasoning Lab: modified 2026-12-29; offline derivative. See FORK-CHANGES.md.
 import {
   AfterViewInit,
   Component,
@@ -17,7 +18,7 @@ import {
 } from "./models";
 import { environment } from "../../environments/environment";
 import { NgZone } from "@angular/core";
-import { WidgetInstance } from "friendly-challenge";
+
 import { EnvService } from "../../services/env.service";
 import { LOCALE_ID, Inject } from "@angular/core";
 @Component({
@@ -59,7 +60,7 @@ export class AiabotComponent implements OnInit, AfterViewInit {
   submittedUserPrompt = "";
   placeholderPrompt = "";
   maxLength: number = 500;
-  mailtoLink: string = "mailto:ki@rtr.at?subject=Feedback%20RAG%20EU%20AI-Act";
+  mailtoLink: string = "";
   inputHeight: number = 70;
   tokensUsedFormatted: string = "";
   powerData: PowerDataDisplayed[] = [];
@@ -90,46 +91,19 @@ export class AiabotComponent implements OnInit, AfterViewInit {
     private envService: EnvService,
     @Inject(LOCALE_ID) public locale: string
   ) {
-    this.sitekey = this.envService.friendlyCaptchaSitekey;
+    this.sitekey = "";
     this.initializeLocaleSpecificContent();
   }
   ngOnInit(): void {}
-  ngAfterViewInit(): void {
-    if (!this.sitekey || this.sitekey == "") {
-      console.warn("Captcha is disabled because sitekey is not set or empty.");
-      this.isCaptchaCompleted = true;
-      return;
-    }
-
-    if (this.captchaContainer) {
-      const widget = new WidgetInstance(this.captchaContainer.nativeElement, {
-        sitekey: this.sitekey,
-        language: "de",
-        doneCallback: (solution) => {
-          this.captchaSolution = solution;
-          console.log("solution", solution);
-          this.isCaptchaCompleted = true;
-        },
-        errorCallback: (error) => {
-          console.warn("Captcha error", error);
-          this.captchaSolution = "";
-          this.isCaptchaCompleted = false;
-        },
-      });
-    }
-  }
-  updateMailtoLink() {
-    const recipient = $localize`:@@mailtoRecipient:ki@rtr.at`;
-    const subject = $localize`:@@mailtoSubject:Feedback AI Act Chatbot`;
-    const body = $localize`:@@mailtoBody:
-    Mein Feedback betrifft folgende Anfrage:\n\n${this.userPrompt}\n\n
-    Folgende Antwort hat die KI ausgegeben:\n\n${this.displayAnswer}\n\n
-  `;
-
-    const encodedSubject = encodeURIComponent(subject);
-    const encodedBody = encodeURIComponent(body);
-
-    this.mailtoLink = `mailto:${recipient}?subject=${encodedSubject}&body=${encodedBody}`;
+  ngAfterViewInit(): void { this.isCaptchaCompleted = true; }
+  updateMailtoLink(): void { this.mailtoLink = ""; }
+  exportLocalReport(): void {
+    const record = {status: "unreviewed_model_output", question: this.submittedUserPrompt,
+      answer: this.displayAnswer, sources: this.sources, exported_at: new Date().toISOString()};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], {type: "application/json"}));
+    const anchor = document.createElement("a"); anchor.href = url;
+    anchor.download = "openstatera-local-research.json"; anchor.click();
+    URL.revokeObjectURL(url);
   }
   private getQueueMessage(
     queuePosition: number,
@@ -368,6 +342,13 @@ export class AiabotComponent implements OnInit, AfterViewInit {
                 updatePrompt(data.content);
                 updateStep("output");
                 startCountdownToFirstToken();
+                break;
+              case "evidence_incomplete":
+                // The following error event gives the user a readable explanation.
+                break;
+              case "error":
+                appendAnswer("Prüfung angehalten: " + data.content);
+                updateStep("done");
                 break;
               case "assistant":
                 appendAnswer(data.content);
